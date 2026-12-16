@@ -179,7 +179,7 @@ img { max-width: 100%; }
   border-radius: 50%;
   background: var(--lime);
   box-shadow: 0 0 12px var(--lime);
-  animation: pulse 2.2s ease-in-out infinite;
+  animation: pulse 1.8s ease-in-out infinite;
 }
 
 .hero h1 {
@@ -387,7 +387,7 @@ img { max-width: 100%; }
   overflow: hidden;
   isolation: isolate;
   transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.3, 1), border-color 0.24s, box-shadow 0.24s;
-  animation: cardIn 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: cardIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 

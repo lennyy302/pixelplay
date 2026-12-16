@@ -87,7 +87,7 @@
   }
 
   // Gentle stagger for cards as they appear.
-  cards.forEach((card, index) => card.style.setProperty("--i", index));
+  cards.forEach((card, index) => card.style.setProperty("--i", Math.min(index, 8)));
 
   applyFilters();
 })();
