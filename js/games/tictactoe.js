@@ -229,6 +229,123 @@
 
   newBtn.addEventListener("click", newRound);
 
+  // ——— Online multiplayer (PeerJS) ———
+  let peer = null;
+  let isHost = false;
+  let conn = null;
+
+  function initOnline() {
+    if (window.Peer) {
+      setupPeer();
+    } else {
+      const script = document.createElement("script");
+      script.src = "//unpkg.com/peerjs@1.5.2/dist/peerjs.min.js";
+      script.onload = () => { peer = new window.Peer(); setupPeer(); };
+      document.head.appendChild(script);
+    }
+  }
+
+  function setupPeer() {
+    const code = roomCodeEl.textContent || "local";
+    peer = new Peer("pp-" + hashCode(code), { host: "peerjs.cloud", port: 443, secure: true });
+
+    peer.on("open", (id) => {
+      roomCodeEl.textContent = id.substring(0, 8) + "-" + id.substring(8, 15) + "-" + id.substring(15);
+      isHost = true;
+      peer.on("connection", conn => onPeerConnect(conn));
+    });
+
+    peer.on("error", err => toast(`Peer error: ${err.message}`));
+  }
+
+  function hashCode(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+    }
+    return String(Math.abs(hash));
+  }
+
+  function generateCode() {
+    const words = ["dog", "cat", "pig", "bird", "fish", "tree", "sky", "star", "moon", "sun"];
+    const trio = words.sort(() => Math.random() - Math.random()).slice(0, 3);
+    return trio.join("-");
+  }
+
+  function hostGame() {
+    const code = generateCode();
+    roomCodeEl.textContent = code;
+    isHost = true;
+    conn = peer.connect(code, { label: "tictactoe" });
+    setupConnection(conn);
+    toast(`Hosting room: ${code}`);
+  }
+
+  function joinGame(code) {
+    code = PixelOnline.normalize(code) || generateCode();
+    roomCodeEl.textContent = code;
+    conn = peer.connect(code, { label: "tictactoe" });
+    setupConnection(conn);
+    toast(`Joining room: ${code}`);
+  }
+
+  function setupConnection(conn) {
+    conn.on("open", () => {
+      toast("Connected to opponent");
+    });
+
+    conn.on("move", (index) => {
+      onCell(index);
+    });
+
+    conn.on("reset", () => {
+      newRound();
+    });
+
+    conn.on("disconnect", () => {
+      toast("Opponent disconnected");
+      gameMode = "local";
+      onlinePanel.classList.add("hidden");
+    });
+  }
+
+  function onPeerConnect(conn) {
+    this.conn = conn;
+    setupConnection(conn);
+  }
+
+  function broadcastMove(index) {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "move", index: index });
+  }
+
+  function broadcastReset() {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "reset" });
+  }
+
+  modeSel.addEventListener("change", (e) => {
+    gameMode = e.target.value;
+    if (gameMode === "online") {
+      onlinePanel.classList.remove("hidden");
+      initOnline();
+    } else {
+      onlinePanel.classList.add("hidden");
+      if (conn) {
+        try { conn.close(); } catch (e) {}
+        conn = null;
+      }
+      isHost = false;
+    }
+  });
+
+  hostBtn.addEventListener("click", () => hostGame());
+  joinBtn.addEventListener("click", () => {
+    const code = codeSelect.value || prompt("Enter room code:");
+    if (!code) return;
+    joinGame(code);
+  });
+
   build();
   updateScore();
   newRound();

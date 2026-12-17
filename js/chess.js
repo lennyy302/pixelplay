@@ -100,7 +100,7 @@
 
   // ——— Square click handler ———
   function onSquareClick(r, c) {
-    if (gameMode === "online" && !isHost) return; // simplified
+    if (gameMode === "online" && !isHost) return;
 
     const idx = r * 8 + c;
     const piece = board[idx];
@@ -123,6 +123,7 @@
 
     if (selected) {
       makeMove(selected.r, selected.c, r, c);
+      broadcastMove(selected.r, selected.c, r, c);
       selected = null;
       updateSquares();
     }
@@ -231,16 +232,28 @@
       initOnline();
     } else {
       onlinePanel.classList.add("hidden");
+      if (conn) {
+        try { conn.close(); } catch (e) {}
+        conn = null;
+      }
+      isHost = false;
     }
+  });
+
+  hostBtn.addEventListener("click", () => hostGame());
+  joinBtn.addEventListener("click", () => {
+    const code = codeSelect.value || prompt("Enter room code:");
+    if (!code) return;
+    joinGame(code);
   });
 
   // ——— Online multiplayer (PeerJS) ———
   let peer = null;
   let isHost = false;
-  let opponentMoveQueued = false;
+  let conn = null;
 
   function initOnline() {
-    // Load PeerJS
+    // Load PeerJS if not already loaded
     if (window.Peer) {
       setupPeer();
     } else {
@@ -252,62 +265,108 @@
   }
 
   function setupPeer() {
-    // Deterministic peer ID from game + room code hash
-    const code = document.getElementById("roomCode").textContent || "local";
-    peer = new Peer("pp-" + hashCode(code), { host: "peerjs.cloud", port: 443, secure: true });
+    const codeEl = document.getElementById("roomCode");
+    const code = codeEl.textContent && codeEl.textContent !== "---" ? codeEl.textContent : PixelOnline.makeCode();
+    codeEl.textContent = code;
+
+    const peerId = PixelOnline.codeId(code);
+    peer = new Peer(peerId, { host: "peerjs.cloud", port: 443, secure: true });
 
     peer.on("open", (id) => {
-      roomCodeEl.textContent = id.substring(0, 8) + "-" + id.substring(8, 15) + "-" + id.substring(15);
       isHost = true;
+      codeEl.textContent = id.substring(0, 8) + "-" + id.substring(8, 15) + "-" + id.substring(15);
       peer.on("connection", conn => onPeerConnect(conn));
     });
 
     peer.on("error", err => toast(`Peer error: ${err.message}`));
-  }
 
-  function hashCode(str) {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-    }
-    return String(Math.abs(hash));
-  }
-
-  function generateCode() {
-    const words = ["dog", "cat", "pig", "bird", "fish", "tree", "sky", "star", "moon", "sun"];
-    const trio = words.sort(() => Math.random() - Math.random()).slice(0, 3);
-    return trio.join("-");
-  }
-
-  hostBtn.addEventListener("click", () => {
-    const code = generateCode();
-    roomCodeEl.textContent = code;
-    // Host logic - simplified
-    toast(`Hosting room: ${code}`);
-  });
-
-  joinBtn.addEventListener("click", () => {
-    const code = codeSelect.value || prompt("Enter room code:");
-    if (!code) return;
-    roomCodeEl.textContent = code;
-    toast(`Joining room: ${code}`);
-    // Join logic - simplified
-  });
-
-  function onPeerConnect(conn) {
-    conn.on("move", (moveData) => {
-      // Apply opponent move
-      makeMoveFromNet(moveData.from, moveData.to);
+    peer.on("connection", conn => {
+      // Already handled in onOpen, but also here for race conditions
+      conn.on("move", (moveData) => {
+        applyOpponentMove(moveData.from, moveData.to);
+      });
+      conn.on("reset", () => {
+        resetBtn.click();
+      });
+      conn.on("disconnect", () => {
+        toast("Opponent disconnected");
+        gameMode = "local";
+        onlinePanel.classList.add("hidden");
+      });
     });
+  }
+
+  function hostGame() {
+    const codeEl = document.getElementById("roomCode");
+    const code = codeEl.textContent && codeEl.textContent !== "---" ? codeEl.textContent : PixelOnline.makeCode();
+    codeEl.textContent = code;
+
+    isHost = true;
+    conn = peer.connect(code, { label: "chess" });
+    setupConnection(conn);
+
+    // Wait for connection to open, then notify
+    conn.on("open", () => {
+      toast(`Hosting room: ${code}`);
+    });
+  }
+
+  function joinGame(code) {
+    code = PixelOnline.normalize(code) || PixelOnline.makeCode();
+    const codeEl = document.getElementById("roomCode");
+    codeEl.textContent = code;
+
+    conn = peer.connect(code, { label: "chess" });
+    setupConnection(conn);
+
+    conn.on("open", () => {
+      toast(`Joining room: ${code}`);
+    });
+  }
+
+  function setupConnection(conn) {
+    conn.on("open", () => {
+      toast("Connected to opponent");
+    });
+
+    conn.on("move", (moveData) => {
+      applyOpponentMove(moveData.from, moveData.to);
+    });
+
     conn.on("reset", () => {
       resetBtn.click();
     });
+
+    conn.on("disconnect", () => {
+      toast("Opponent disconnected");
+      gameMode = "local";
+      onlinePanel.classList.add("hidden");
+    });
   }
 
-  // Simplified net move application
-  function makeMoveFromNet(fr, fc, tr, tc) {
+  function onPeerConnect(conn) {
+    this.conn = conn;
+    setupConnection(conn);
+  }
+
+  function applyOpponentMove(from, to) {
+    const [fr, fc] = from;
+    const [tr, tc] = to;
     makeMove(fr, fc, tr, tc);
     updateHud();
+    // Switch turn after applying move
+    turn = turn === "w" ? "b" : "w";
+  }
+
+  // Transmit own move to opponent
+  function broadcastMove(fr, fc, tr, tc) {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "move", from: [fr, fc], to: [tr, tc] });
+  }
+
+  function broadcastReset() {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "reset" });
   }
 
   // ——— Toast ———

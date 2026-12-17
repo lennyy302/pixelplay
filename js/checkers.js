@@ -106,6 +106,8 @@
         renderBoard();
         updateHud();
         checkGameOver();
+        // Broadcast move to opponent
+        broadcastMove(selected?.r ?? selected.r, selected?.c ?? selected.c, r, c);
       } else {
         selected = null;
         renderBoard();
@@ -229,6 +231,7 @@
   // ——— Online multiplayer (PeerJS) ———
   let peer = null;
   let isHost = false;
+  let conn = null;
 
   function initOnline() {
     if (window.Peer) {
@@ -242,7 +245,6 @@
   }
 
   function setupPeer() {
-    // Deterministic peer ID from game + normalize(code)
     const code = roomCodeEl.textContent || "local";
     peer = new Peer("pp-" + hashCode(code), { host: "peerjs.cloud", port: 443, secure: true });
 
@@ -269,31 +271,59 @@
     return trio.join("-");
   }
 
-  hostBtn.addEventListener("click", () => {
+  function hostGame() {
     const code = generateCode();
     roomCodeEl.textContent = code;
+    isHost = true;
+    conn = peer.connect(code, { label: "checkers" });
+    setupConnection(conn);
     toast(`Hosting room: ${code}`);
-  });
+  }
 
-  joinBtn.addEventListener("click", () => {
-    const code = codeSelect.value || prompt("Enter room code:");
-    if (!code) return;
+  function joinGame(code) {
+    code = PixelOnline.normalize(code) || generateCode();
     roomCodeEl.textContent = code;
+    conn = peer.connect(code, { label: "checkers" });
+    setupConnection(conn);
     toast(`Joining room: ${code}`);
-  });
+  }
 
-  function onPeerConnect(conn) {
+  function setupConnection(conn) {
+    conn.on("open", () => {
+      toast("Connected to opponent");
+    });
+
     conn.on("move", (moveData) => {
       tryMove(moveData.fr, moveData.fc, moveData.tr, moveData.tc);
       renderBoard();
       updateHud();
     });
+
     conn.on("reset", () => {
       resetBtn.click();
     });
+
+    conn.on("disconnect", () => {
+      toast("Opponent disconnected");
+      gameMode = "local";
+      onlinePanel.classList.add("hidden");
+    });
   }
 
-  // ——— Toast ———
+  function onPeerConnect(conn) {
+    this.conn = conn;
+    setupConnection(conn);
+  }
+
+  function broadcastMove(fr, fc, tr, tc) {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "move", fr: fr, fc: fc, tr: tr, tc: tc });
+  }
+
+  function broadcastReset() {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "reset" });
+  }
   function toast(msg, dur = 2000) {
     let el = document.querySelector(".toast");
     if (!el) {

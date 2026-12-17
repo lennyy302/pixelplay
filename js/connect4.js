@@ -183,6 +183,7 @@
   // ——— Online multiplayer (PeerJS) ———
   let peer = null;
   let isHost = false;
+  let conn = null;
 
   function initOnline() {
     if (window.Peer) {
@@ -222,39 +223,85 @@
     return trio.join("-");
   }
 
-  hostBtn.addEventListener("click", () => {
+  function hostGame() {
     const code = generateCode();
     roomCodeEl.textContent = code;
+    isHost = true;
+    conn = peer.connect(code, { label: "connect4" });
+    setupConnection(conn);
     toast(`Hosting room: ${code}`);
-  });
+  }
 
-  joinBtn.addEventListener("click", () => {
-    const code = codeSelect.value || prompt("Enter room code:");
-    if (!code) return;
+  function joinGame(code) {
+    code = PixelOnline.normalize(code) || generateCode();
     roomCodeEl.textContent = code;
+    conn = peer.connect(code, { label: "connect4" });
+    setupConnection(conn);
     toast(`Joining room: ${code}`);
-  });
+  }
 
-  function onPeerConnect(conn) {
+  function setupConnection(conn) {
+    conn.on("open", () => {
+      toast("Connected to opponent");
+    });
+
     conn.on("drop", (col) => {
-      // Apply drop on host board
-      grid[col][findLowestRow(col)] = turn;
+      // Apply drop on guest board
+      const row = findLowestRow(col);
+      grid[col][row] = turn;
       turn = turn === 1 ? 2 : 1;
       renderBoard();
       moveCount++;
       checkWin();
-      // Switch turn after applying
-      conn.send({ type: "drop", col });
     });
+
     conn.on("reset", () => {
       resetBtn.click();
     });
+
+    conn.on("disconnect", () => {
+      toast("Opponent disconnected");
+      gameMode = "local";
+      onlinePanel.classList.add("hidden");
+    });
   }
 
-  function findLowestRow(col) {
-    for (let r = ROWS - 1; r >= 0; r--) if (grid[col][r] === 0) return r;
-    return 0;
+  function onPeerConnect(conn) {
+    this.conn = conn;
+    setupConnection(conn);
   }
+
+  function broadcastDrop(col) {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "drop", col: col });
+  }
+
+  function broadcastReset() {
+    if (!conn || !conn.open) return;
+    conn.send({ type: "reset" });
+  }
+
+  hostBtn.addEventListener("click", () => hostGame());
+  joinBtn.addEventListener("click", () => {
+    const code = codeSelect.value || prompt("Enter room code:");
+    if (!code) return;
+    joinGame(code);
+  });
+
+  modeSel.addEventListener("change", (e) => {
+    gameMode = e.target.value;
+    if (gameMode === "online") {
+      onlinePanel.classList.remove("hidden");
+      initOnline();
+    } else {
+      onlinePanel.classList.add("hidden");
+      if (conn) {
+        try { conn.close(); } catch (e) {}
+        conn = null;
+      }
+      isHost = false;
+    }
+  });
 
   // ——— Toast ———
   function toast(msg, dur = 2000) {

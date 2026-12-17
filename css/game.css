@@ -670,6 +670,146 @@ button.hud-chip.active {
   display: block;
 }
 
+/* ---------------- Chess / Checkers / Reversi board grids (8x8) ---------------- */
+.stage .board.chess,
+.stage .board.checkers,
+.stage .board.reversi,
+.stage .pieces {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+
+.stage .square {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+/* Chess pieces in overlay */
+.stage .pieces {
+  pointer-events: none;
+  z-index: 2;
+}
+.stage .pieces .piece {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.6rem, 4.5vmin, 2.8rem);
+  line-height: 1;
+  user-select: none;
+  pointer-events: auto;
+  cursor: grab;
+  transition: transform 0.1s;
+}
+.stage .pieces .piece:active { cursor: grabbing; }
+.stage .pieces .piece.dragging { opacity: 0.5; transform: scale(1.1); z-index: 10; }
+
+/* Checkers / Reversi pieces inside squares */
+.stage .board .piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.6rem, 4.5vmin, 2.8rem);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.stage .square.highlight::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid rgba(34, 211, 238, 0.6);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.stage .square.valid-target::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ---------------- Connect Four (7x6) ---------------- */
+.stage .board.connect4 {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+
+.stage .board.connect4 .cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #151d35;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stage .board.connect4 .cell .disc {
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 8px rgba(0,0,0,0.3), 0 2px 4px rgba(255,255,255,0.1);
+}
+
+/* ---------------- 15 Puzzle (4x4) ---------------- */
+.stage .board.fifteen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.stage .board.fifteen .square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #151d35;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stage .board.fifteen .square .tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70%;
+  height: 70%;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(1rem, 5vmin, 1.8rem);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* ---------------- Battleship (10x10) ---------------- */
+.stage .board.battleship {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+}
+
+.stage .board.battleship .square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stage .board.battleship .square .hit-marker {
+  font-size: clamp(0.8rem, 3vmin, 1.2rem);
+  color: #fff;
+  text-shadow: 0 0 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+}
+
 /* ---------------- Misc ---------------- */
 .shake { animation: shake 0.3s; }
 @keyframes shake {
@@ -699,6 +839,26 @@ button.hud-chip.active {
   transition: opacity 0.2s, transform 0.2s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------- Online panel ---------------- */
+.online-panel {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.online-panel.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Room code display */
+.online-panel .hud-chip { gap: 4px; }
+.online-panel .hud-select { width: auto; min-width: 120px; }
 
 /* ---------------- Responsive ---------------- */
 @media (hover: hover) and (pointer: fine) {
