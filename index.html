@@ -1,233 +1,412 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kopfrechentrainer</title>
-<link rel="icon" href="data:,">
-<style>
-  html, body { margin: 0; padding: 0; background: #fff; color: #000;
-    font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
-  h1 { text-align: center; font-size: 20px; margin: 56px 0 14px; }
-  .intro { text-align: center; font-size: 12px; line-height: 14px; margin: 0 8px 12px; }
-  .intro .r { color: #f00; }
-  .wrapper { width: 750px; max-width: 100%; margin: 0 auto; display: flex;
-    border: 1px solid #000; box-sizing: border-box; }
-  .left { flex: 0 0 497px; background: #ccc; border-right: 1px solid #000;
-    min-height: 358px; position: relative; box-sizing: border-box; }
-  .right { flex: 1; min-width: 0; }
-  .box { padding: 0 0 2px; font-size: 12px; }
-  .box h2 { margin: 0; padding: 2px 0 3px; text-align: center; font-size: 14px; }
-  .box label { display: flex; align-items: center; height: 23px; font-size: 12px; cursor: pointer; }
-  .box input[type=radio] { margin: 0 14px 0 6px; }
-  .yellow { background: #ff0; }
-  .blue { background: #99f; border-top: 1px solid #000; }
-  .green { background: #0f0; border-top: 1px solid #000; }
-  .copy { background: #ff0; border-top: 1px solid #000; text-align: center;
-    font-size: 14px; padding: 3px 0 4px; }
-  .row { position: absolute; left: 0; right: 0; text-align: center; font-size: 14px; }
-  .cell { display: inline-block; background: #ff0; border: 2px solid #999; border-color: #aaa #777 #777 #aaa;
-    height: 18px; line-height: 18px; text-align: center; font-size: 14px;
-    box-sizing: content-box; vertical-align: middle; }
-  .cell.g { background: #0f0; }
-  .num { width: 46px; }
-  .op { width: 14px; }
-  .nr { width: 36px; background: #fff; border: 2px solid #999; border-color: #777 #aaa #aaa #777;
-    display: inline-block; height: 16px; line-height: 16px; font-size: 14px; vertical-align: middle; }
-  input.text { font: bold 14px Arial, Helvetica, sans-serif; text-align: center;
-    border: 2px solid #999; border-color: #777 #aaa #aaa #777; padding: 0 2px; outline: none; }
-  #sol { width: 183px; height: 16px; background: #fff; text-align: left; }
-  .count { width: 54px; height: 16px; background: #fff; border-color: #777 #aaa #aaa #777; }
-  button.gbtn { font: bold 14px Arial, Helvetica, sans-serif; background: #0f0;
-    border: 2px solid #777; border-color: #ccc #555 #555 #ccc; padding: 0 5px; height: 22px;
-    cursor: pointer; vertical-align: middle; }
-  #fb  { width: 100px; }
-  #gr  { width: 42px; cursor: text; }
-  @media (max-width: 760px) {
-    .wrapper { flex-direction: column; }
-    .left { flex: none; width: 100%; border-right: 0; border-bottom: 1px solid #000; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b18">
+  <meta name="description" content="PixelPlay is a browser arcade with nineteen free games. No downloads, no accounts — just tap, swipe and play on phone, tablet or computer.">
+  <title>PixelPlay · A tiny browser arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕹️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="logo" href="arcade.html" aria-label="PixelPlay home">
+        <span class="logo-mark">🕹️</span>
+        <span>Pixel<em>Play</em></span>
+      </a>
+      <span class="nav-spacer"></span>
+      <a class="nav-link" href="#games">Games</a>
+      <a class="nav-link" href="#about">About</a>
+      <button class="icon-btn" data-sound-toggle aria-label="Mute sound" title="Mute sound">🔊</button>
+    </div>
+  </header>
 
-<h1>Kopfrechentrainer</h1>
-<div class="intro">
-  Wähle zuerst die <span class="r">Zahlenmenge</span>, die <span class="r">Aufgabenart</span> und die Art der <span class="r">Aufgabenstellung</span>.<br>
-  Wird die Eingabe der Lösung durch ENTER abgeschlossen, erfolgt die Bewertung der Lösung.<br>
-  Durch erneutes ENTER wird die nächste Aufgabe gestellt.
-</div>
+  <main>
+    <section class="hero wrap">
+      <span class="eyebrow"><span class="dot"></span> 19 free browser games</span>
+      <h1>A tiny arcade for<br><span class="gradient-text">every screen.</span></h1>
+      <p class="hero-sub">
+        Nineteen hand-built games that run right in your browser.
+        <strong>No downloads, no accounts</strong> — just tap, swipe and play.
+      </p>
 
-<div class="wrapper">
-  <div class="left">
-    <div class="row" style="top:87px">
-      <span class="nr" id="nr" style="width:34px;background:#fff;border:2px solid #999;border-color:#777 #aaa #aaa #777">1.</span><span> Aufgabe</span>
+      <div class="hero-actions">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+          <kbd>/</kbd>
+        </div>
+        <button class="random-btn" id="randomBtn">🎲 Surprise me</button>
+      </div>
+
+      <div class="hero-meta">
+        <span>📱 Touch friendly</span>
+        <span>⚡ Instant play</span>
+        <span>🏆 Scores saved</span>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter games by category">
+        <button class="chip active" data-cat="all">All</button>
+        <button class="chip" data-cat="arcade">Arcade</button>
+        <button class="chip" data-cat="puzzle">Puzzle</button>
+        <button class="chip" data-cat="action">Action</button>
+        <button class="chip" data-cat="classic">Classic</button>
+        <button class="chip" data-cat="brain">Brain</button>
+        <button class="chip" data-cat="strategy">Strategy</button>
+      </div>
     </div>
 
-    <div class="row" style="top:121px">
-      <span class="cell num" id="a" style="width:42px"></span>
-      <span class="cell op" id="op"></span>
-      <span class="cell num" id="b" style="width:44px"></span>
-      <span class="cell op" id="eq">=</span>
-      <input class="text cell g" id="gr" type="text" autocomplete="off" inputmode="text" aria-label="Ergebnis">
-      <span class="cell num" id="fb" style="width:104px"></span>
+    <section class="games-section wrap" id="games">
+      <div class="section-head">
+        <div>
+          <h2>All games</h2>
+          <p>Pick a game and jump straight in.</p>
+        </div>
+        <span class="game-count" id="gameCount">19 games</span>
+      </div>
+
+      <div class="cards" id="cards">
+        <a class="card" href="games/snake.html" data-cat="arcade" data-search="snake eat grow classic arcade neon" style="--g1:#22c55e;--g2:#a3e635">
+          <div class="card-top">
+            <div class="card-icon">🐍</div>
+            <span class="card-tag">Arcade</span>
+          </div>
+          <div>
+            <h3>Snake</h3>
+            <p>Eat, grow, and don't bite yourself.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="snake">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/tetris.html" data-cat="puzzle" data-search="tetris blocks stack lines puzzle classic" style="--g1:#8b5cf6;--g2:#6366f1">
+          <div class="card-top">
+            <div class="card-icon">🧱</div>
+            <span class="card-tag">Puzzle</span>
+          </div>
+          <div>
+            <h3>Tetris</h3>
+            <p>Stack the blocks. Clear the lines.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="tetris">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/breakout.html" data-cat="arcade" data-search="breakout bricks paddle ball smash arcade" style="--g1:#f97316;--g2:#fbbf24">
+          <div class="card-top">
+            <div class="card-icon">🧨</div>
+            <span class="card-tag">Arcade</span>
+          </div>
+          <div>
+            <h3>Breakout</h3>
+            <p>Bounce, smash and clear every brick.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="breakout">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/flappy.html" data-cat="action" data-search="flappy bird pipes fly tap action" style="--g1:#38bdf8;--g2:#22d3ee">
+          <div class="card-top">
+            <div class="card-icon">🐤</div>
+            <span class="card-tag">Action</span>
+          </div>
+          <div>
+            <h3>Flappy</h3>
+            <p>One tap to fly. Don't hit the pipes.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="flappy">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/2048.html" data-cat="puzzle" data-search="2048 merge numbers tiles puzzle" style="--g1:#fb7185;--g2:#f472b6">
+          <div class="card-top">
+            <div class="card-icon">🔢</div>
+            <span class="card-tag">Puzzle</span>
+          </div>
+          <div>
+            <h3>2048</h3>
+            <p>Slide, merge and build the magic tile.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="2048">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/memory.html" data-cat="brain" data-search="memory match pairs cards brain emoji" style="--g1:#a78bfa;--g2:#f0abfc">
+          <div class="card-top">
+            <div class="card-icon">🧠</div>
+            <span class="card-tag">Brain</span>
+          </div>
+          <div>
+            <h3>Memory</h3>
+            <p>Flip the cards and find every pair.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="memory" data-best-mode="low" data-best-suffix="s">—</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/minesweeper.html" data-cat="puzzle" data-search="minesweeper mines flags puzzle logic" style="--g1:#f43f5e;--g2:#fb7185">
+          <div class="card-top">
+            <div class="card-icon">💣</div>
+            <span class="card-tag">Puzzle</span>
+          </div>
+          <div>
+            <h3>Minesweeper</h3>
+            <p>Clear the field without a bang.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="minesweeper" data-best-mode="low" data-best-suffix="s">—</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/pong.html" data-cat="classic" data-search="pong paddle ball cpu classic" style="--g1:#14b8a6;--g2:#22d3ee">
+          <div class="card-top">
+            <div class="card-icon">🏓</div>
+            <span class="card-tag">Classic</span>
+          </div>
+          <div>
+            <h3>Pong</h3>
+            <p>Out-rally the CPU. First to seven wins.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Rally <b data-best="pong">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/invaders.html" data-cat="action" data-search="space invaders aliens shoot arcade action" style="--g1:#a855f7;--g2:#ec4899">
+          <div class="card-top">
+            <div class="card-icon">👾</div>
+            <span class="card-tag">Action</span>
+          </div>
+          <div>
+            <h3>Invaders</h3>
+            <p>Hold the line. Save the planet.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="invaders">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/tictactoe.html" data-cat="classic" data-search="tic tac toe noughts crosses ai classic" style="--g1:#f59e0b;--g2:#fbbf24">
+          <div class="card-top">
+            <div class="card-icon">⭕</div>
+            <span class="card-tag">Classic</span>
+          </div>
+          <div>
+            <h3>Tic-Tac-Toe</h3>
+            <p>Try to outsmart an unbeatable AI.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Wins <b data-best="tictactoe">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/whack.html" data-cat="action" data-search="whack a mole hammer bonk timer action" style="--g1:#84cc16;--g2:#22c55e">
+          <div class="card-top">
+            <div class="card-icon">🔨</div>
+            <span class="card-tag">Action</span>
+          </div>
+          <div>
+            <h3>Whack-a-Mole</h3>
+            <p>Thirty seconds. As many bonks as you can.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="whack">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/simon.html" data-cat="brain" data-search="simon says sequence memory colors brain" style="--g1:#06b6d4;--g2:#3b82f6">
+          <div class="card-top">
+            <div class="card-icon">🎵</div>
+            <span class="card-tag">Brain</span>
+          </div>
+          <div>
+            <h3>Simon</h3>
+            <p>Watch the colours. Repeat the sequence.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="simon">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/fifteen.html" data-cat="puzzle" data-search="15 puzzle sliding tiles brain game classic" style="--g1:#f59e0b;--g2:#fbbf24">
+          <div class="card-top">
+            <div class="card-icon">🟦</div>
+            <span class="card-tag">Puzzle</span>
+          </div>
+          <div>
+            <h3>15 Puzzle</h3>
+            <p>Slide tiles to order them 1-15.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="fifteen">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/chess.html" data-cat="strategy" data-search="chess board strategy game think classic" style="--g1:#14b8a6;--g2:#22d3ee">
+          <div class="card-top">
+            <div class="card-icon">♟️</div>
+            <span class="card-tag">Strategy</span>
+          </div>
+          <div>
+            <h3>Chess</h3>
+            <p>Play against CPU or another player online.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="chess">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/checkers.html" data-cat="strategy" data-search="checkers board strategy game classic" style="--g1:#8b5cf6;--g2:#a78bfa">
+          <div class="card-top">
+            <div class="card-icon">♟️</div>
+            <span class="card-tag">Strategy</span>
+          </div>
+          <div>
+            <h3>Checkers</h3>
+            <p>Local 2P or online with 3-word room codes.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="checkers">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/connect4.html" data-cat="classic" data-search="connect four drop discs win four in a row" style="--g1:#fbbf24;--g2:#f472b6">
+          <div class="card-top">
+            <div class="card-icon">🔶</div>
+            <span class="card-tag">Classic</span>
+          </div>
+          <div>
+            <h3>Connect Four</h3>
+            <p>Drop discs, get four in a row.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="connect4">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/reversi.html" data-cat="strategy" data-search="reversi Othello flip disc strategy game" style="--g1:#ec4899;--g2:#a855f7">
+          <div class="card-top">
+            <div class="card-icon">♟️</div>
+            <span class="card-tag">Strategy</span>
+          </div>
+          <div>
+            <h3>Reversi</h3>
+            <p>Flip opponent discs to claim them.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="reversi">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/battleship.html" data-cat="strategy" data-search="battleship grid strategy game naval" style="--g1:#e74c3c;--g2:#3498db">
+          <div class="card-top">
+            <div class="card-icon">🅱️</div>
+            <span class="card-tag">Strategy</span>
+          </div>
+          <div>
+            <h3>Battleship</h3>
+            <p>Place ships and guess coordinates.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="battleship">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="games/hangman.html" data-cat="puzzle" data-search="hangman word guess brain game" style="--g1:#8b5cf6;--g2:#ec4899">
+          <div class="card-top">
+            <div class="card-icon">🅱️</div>
+            <span class="card-tag">Puzzle</span>
+          </div>
+          <div>
+            <h3>Hangman</h3>
+            <p>Guess the word before the hangman is complete.</p>
+          </div>
+          <div class="card-foot">
+            <span class="best">Best <b data-best="hangman">0</b></span>
+            <span class="play">Play <span>→</span></span>
+          </div>
+        </a>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="big">🕹️</div>
+        <h3>No games found</h3>
+        <p>Try a different search or category.</p>
+        <button class="btn primary" id="resetFilters" style="margin-top:14px">Show all games</button>
+      </div>
+    </section>
+
+    <section class="features wrap" id="about">
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <div>
+          <h3>Made for touch</h3>
+          <p>Swipe, tap and on-screen controls on phones and iPad. Keyboard and mouse on desktop.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🏆</div>
+        <div>
+          <h3>Scores that stick</h3>
+          <p>Your best runs are saved on your own device. No account, no cloud, no fuss.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <div>
+          <h3>Zero setup</h3>
+          <p>Pure HTML, CSS and JavaScript. Drop it on GitHub Pages and it just works.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="logo" href="arcade.html">
+        <span class="logo-mark">🕹️</span>
+        <span>Pixel<em>Play</em></span>
+      </a>
+      <span>Built for GitHub Pages. No accounts, no tracking, no nonsense.</span>
+      <div class="footer-links">
+        <a href="#games">All games</a>
+        <a href="#about">Top ↑</a>
+      </div>
     </div>
+  </footer>
 
-    <div class="row" style="top:165px">
-      Lösung:
-      <input class="text" id="sol" type="text" autocomplete="off" autofocus>
-      <button class="gbtn" id="next" type="button">Nächste Aufgabe</button>
-    </div>
-
-    <div class="row" style="top:203px">
-      Richtig: <input class="text count" id="ok" value="0" readonly>
-      &nbsp;&nbsp;&nbsp;Falsch: <input class="text count" id="bad" value="0" readonly>
-    </div>
-
-    <div class="row" style="top:231px">
-      <button class="gbtn" id="restart" type="button" style="height:20px">Neustart</button>
-    </div>
-  </div>
-
-  <div class="right">
-    <div class="box yellow">
-      <h2>Zahlenmenge</h2>
-      <label><input type="radio" name="zm" value="pos"> positive Zahlen</label>
-      <label><input type="radio" name="zm" value="int" checked> positive und negative Zahlen</label>
-      <label><input type="radio" name="zm" value="dec"> Dezimalzahlen</label>
-    </div>
-    <div class="box blue">
-      <h2>Rechenart</h2>
-      <label><input type="radio" name="ra" value="+"> Addition</label>
-      <label><input type="radio" name="ra" value="-"> Subtraktion</label>
-      <label><input type="radio" name="ra" value="+-"> Addition/Subtraktion</label>
-      <label><input type="radio" name="ra" value="*"> Multiplikation</label>
-      <label><input type="radio" name="ra" value="/"> Division</label>
-      <label><input type="radio" name="ra" value="*/"> Multiplikation/Division</label>
-      <label><input type="radio" name="ra" value="all" checked> Alle Rechenarten</label>
-    </div>
-    <div class="box green">
-      <h2>Aufgabenstellung</h2>
-      <label><input type="radio" name="as" value="std" checked> Standardaufgabenstellung</label>
-      <label><input type="radio" name="as" value="var"> variable Aufgabenstellung</label>
-    </div>
-    <div class="copy">&copy; F. Cordes 2014</div>
-  </div>
-</div>
-
-<script>
-(function () {
-  // Secret code: type this into the green field (or the Lösung field) to enter the arcade.
-  var SECRET = "6969";
-  var TARGET = "arcade.html";
-
-  var $ = function (id) { return document.getElementById(id); };
-  var elA = $("a"), elB = $("b"), elOp = $("op"), elNr = $("nr"),
-      gr = $("gr"), fb = $("fb"), sol = $("sol"),
-      ok = $("ok"), bad = $("bad");
-  var state = { n: 1, result: 0, answered: false, right: 0, wrong: 0 };
-
-  function radio(name) {
-    var r = document.querySelector('input[name="' + name + '"]:checked');
-    return r ? r.value : null;
-  }
-  function rnd(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
-  function pick(s) { return s[rnd(0, s.length - 1)]; }
-  function fmt(x, dec) {
-    var s = dec ? String(x).replace(".", ",") : String(x);
-    return x < 0 ? "(" + s + ")" : s;
-  }
-  function round1(x) { return Math.round(x * 10) / 10; }
-
-  function newTask() {
-    var zm = radio("zm"), ra = radio("ra");
-    var ops = ra === "all" ? "+-*/" : ra;
-    var op = pick(ops);
-    var dec = zm === "dec", neg = zm === "int";
-    var a, b, res;
-
-    function sgn(v) { return neg && Math.random() < 0.5 ? -v : v; }
-
-    if (op === "+" || op === "-") {
-      a = sgn(rnd(2, 99)); b = sgn(rnd(2, 99));
-      if (dec) { a = round1(rnd(11, 999) / 10); b = round1(rnd(11, 999) / 10); }
-      res = op === "+" ? a + b : a - b;
-    } else if (op === "*") {
-      a = sgn(rnd(2, 99)); b = sgn(rnd(2, 12));
-      if (dec) { a = round1(rnd(11, 199) / 10); b = rnd(2, 9); }
-      res = a * b;
-    } else {
-      b = sgn(rnd(2, 12));
-      var q = sgn(rnd(2, 40));
-      if (dec) { b = rnd(2, 9); q = round1(rnd(11, 199) / 10); }
-      a = round1(q * b); res = q;
-    }
-    res = round1(res);
-    state.result = res;
-    state.answered = false;
-    elA.textContent = fmt(a, dec);
-    elB.textContent = fmt(b, dec);
-    elOp.textContent = op;
-    elNr.textContent = state.n + ".";
-    gr.value = ""; fb.textContent = ""; fb.style.background = "#ff0";
-    sol.value = ""; sol.readOnly = false;
-    sol.focus();
-  }
-
-  function parse(v) {
-    v = String(v).trim().replace(",", ".");
-    if (v === "" || isNaN(Number(v))) return null;
-    return Number(v);
-  }
-
-  function evaluate() {
-    var v = parse(sol.value);
-    if (v === null) return;
-    state.answered = true;
-    sol.readOnly = true;
-    var shown = String(state.result).replace(".", ",");
-    gr.value = shown;
-    if (Math.abs(v - state.result) < 1e-9) {
-      state.right++; ok.value = state.right;
-      fb.textContent = "richtig"; fb.style.background = "#0f0";
-    } else {
-      state.wrong++; bad.value = state.wrong;
-      fb.textContent = "falsch"; fb.style.background = "#f55";
-    }
-  }
-
-  function advance() { state.n++; newTask(); }
-
-  function secretCheck(el) {
-    if (el.value.trim() === SECRET) { window.location.href = TARGET; }
-  }
-
-  // Secret code detection (fires as soon as it's typed, no Enter needed)
-  gr.addEventListener("input", function () { secretCheck(gr); });
-  sol.addEventListener("input", function () { secretCheck(sol); });
-
-  // Enter flow: first Enter grades, second Enter loads the next task
-  sol.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    state.answered ? advance() : evaluate();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && state.answered && document.activeElement !== sol) advance();
-  });
-
-  $("next").addEventListener("click", advance);
-  $("restart").addEventListener("click", function () {
-    state.n = 1; state.right = 0; state.wrong = 0; ok.value = 0; bad.value = 0; newTask();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('input[type=radio]'), function (r) {
-    r.addEventListener("change", function () {
-      state.n = 1; state.right = 0; state.wrong = 0; ok.value = 0; bad.value = 0; newTask();
-    });
-  });
-
-  newTask();
-})();
-</script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>
